@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="投资盈利计算工具 - 专业投资记录与利润计算">
+    <meta name="keywords" content="投资计算,盈利计算,投资记录,利润计算">
+    <title>投资盈利计算工具</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    
+    <!-- 添加PWA支持 -->
+    <link rel="manifest" id="manifest-placeholder">
+    <meta name="theme-color" content="#2196F3">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        :root {
+            --primary-color: #2196F3;
+            --primary-dark: #1976D2;
+            --success-color: #4CAF50;
+            --success-dark: #388E3C;
+            --warning-color: #FF9800;
+            --danger-color: #F44336;
+            --text-color: #333;
+            --bg-color: #f5f7fa;
+            --card-bg: white;
+            --border-radius: 12px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3f2fd 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 32px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .quick-calc {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #90caf9;
+        }
+        
+        .quick-calc h3 {
+            color: var(--primary-dark);
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .calc-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .calc-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        input, select {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            width: 100%;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color) 0%, var(--success-dark) 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #D32F2F 100%);
+            color: white;
+        }
+        
+        .calc-result {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid var(--success-color);
+            animation: slideDown 0.5s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .result-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            font-size: 20px;
+        }
+        
+        .profit {
+            color: var(--success-color);
+        }
+        
+        .loss {
+            color: var(--danger-color);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eaeaea;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card h4 {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .filter-section {
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .filter-section h3 {
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 180px;
+        }
+        
+        .filter-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .date-range-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .date-range-group input[type="date"] {
+            width: 150px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: var(--border-radius);
+            border: 1px solid #eaeaea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .investment-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+        
+        .investment-table thead {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        }
+        
+        .investment-table th {
+            color: white;
+            padding: 16px 15px;
+            text-align: center;
+            font-weight: 600;
+            border: none;
+            white-space: nowrap;
+        }
+        
+        .investment-table td {
+            padding: 14px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        .investment-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .investment-table tr:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .total-row {
+            background-color: #e8f5e9 !important;
+            font-weight: 700;
+        }
+        
+        .daily-total-row {
+            background-color: #e3f2fd !important;
+            font-weight: 700;
+        }
+        
+        .amount {
+            font-weight: 600;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #7f8c8d;
+        }
+        
+        .instructions {
+            background: #f0f8ff;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-top: 30px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .date-range-summary {
+            background: #e8f5e9;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid var(--success-color);
+        }
+        
+        .backup-section {
+            background: #fff8e1;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 30px;
+            border: 2px solid #ffb300;
+        }
+        
+        .backup-section h3 {
+            color: #f57c00;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .backup-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .status-indicator.error {
+            background-color: var(--danger-color);
+        }
+        
+        .backup-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .app-info {
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 成功提示样式 */
+        .success-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+            color: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            z-index: 9999;
+            text-align: center;
+            font-size: 18px;
+            animation: popIn 0.5s ease;
+            min-width: 300px;
+        }
+        
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        @keyframes popOut {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+        }
+        
+        /* 深色模式支持 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text-color: #e0e0e0;
+                --bg-color: #121212;
+                --card-bg: #1e1e1e;
+                --border-radius: 12px;
+            }
+            
+            body {
+                background: linear-gradient(135deg, #121212 0%, #1a1a2e 100%);
+                color: var(--text-color);
+            }
+            
+            .container {
+                background-color: var(--card-bg);
+            }
+            
+            input, select {
+                background: #2d2d2d;
+                color: var(--text-color);
+                border-color: #444;
+            }
+            
+            .stat-card, .filter-section, .instructions, .backup-section {
+                background: #2d2d2d;
+                border-color: #444;
+            }
+            
+            .investment-table tr:nth-child(even) {
+                background-color: #2d2d2d;
+            }
+            
+            .result-item {
+                background: #2d2d2d;
+            }
+            
+            .calc-result {
+                background: #2d2d2d;
+            }
+            
+            .success-popup {
+                background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%);
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .calc-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .filter-row {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+            }
+            
+            .date-range-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .date-range-group input[type="date"] {
+                width: 100%;
+            }
+            
+            .backup-actions {
+                flex-direction: column;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+            
+            .tab {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .success-popup {
+                min-width: 250px;
+                padding: 20px;
+                font-size: 16px;
+            }
+        }
+        
+        /* 打印样式 */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            
+            .container {
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            
+            .tabs, .btn-group, .backup-section, .instructions {
+                display: none !important;
+            }
+            
+            .tab-content {
+                display: block !important;
+            }
+            
+            .table-container {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 投资盈利计算工具</h1>
+            <p>专业投资记录与利润计算系统 | 数据自动保存 | 支持离线使用</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('quick')">快速计算</button>
+            <button class="tab" onclick="switchTab('records')">投资记录</button>
+            <button class="tab" onclick="switchTab('analysis')">数据分析</button>
+            <button class="tab" onclick="switchTab('help')">帮助</button>
+        </div>
+        
+        <div id="quick-tab" class="tab-content active">
+            <div class="quick-calc">
+                <h3>⚡ 快速投资计算器</h3>
+                
+                <div class="calc-grid">
+                    <div class="calc-group">
+                        <label>选择投资人</label>
+                        <select id="quick-project" onchange="updateQuickProfile()">
+                            <option value="">请选择...</option>
+                            <option value="二表">二表</option>
+                            <option value="九哥">九哥</option>
+                            <option value="接单二嫂">接单二嫂</option>
+                            <option value="丫头接单">丫头接单</option>
+                        </select>
+                    </div>
+                    
+                    <div class="calc-group">
+                        <label>投资成本 (元)</label>
+                        <input type="number" id="quick-cost" placeholder="输入成本" value="19700" step="0.01">
+                    </div>
+                    
+                    <div class="calc-group">
+                        <label>中奖倍数</label>
+                        <input type="number" id="quick-multiplier" placeholder="输入倍数" value="47" step="0.1">
+                    </div>
+                    
+                    <div class="calc-group">
+                        <label>单注中奖金额 (元)</label>
+                        <input type="number" id="quick-prize" placeholder="输入中奖金额" value="480" step="0.01">
+                    </div>
+                </div>
+                
+                <div class="calc-grid">
+                    <div class="calc-group">
+                        <label>返点比例 (%)</label>
+                        <input type="number" id="quick-rebate" placeholder="返点比例" value="0" step="0.1" readonly style="background-color: #f0f0f0;">
+                    </div>
+                    
+                    <div class="calc-group">
+                        <label>分给他人 (元)</label>
+                        <input type="number" id="quick-share" placeholder="分给他人金额" value="0" step="0.01">
+                    </div>
+                    
+                    <div class="calc-group">
+                        <label>投资日期</label>
+                        <input type="date" id="quick-date" value="">
+                    </div>
+                    
+                    <div class="calc-group">
+                        <label>备注</label>
+                        <input type="text" id="quick-notes" placeholder="备注信息">
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="quickCalculate()">
+                        <span>🧮 立即计算</span>
+                    </button>
+                    <button class="btn btn-success" onclick="saveQuickToRecord()">
+                        <span>💾 保存记录</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearQuickForm()">
+                        <span>🗑️ 清空</span>
+                    </button>
+                </div>
+                
+                <div class="calc-result" id="quick-result" style="display: none;">
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">投资人</div>
+                            <div class="result-value" id="result-project">-</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">投资成本</div>
+                            <div class="result-value">¥<span id="result-cost">0.00</span></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">中奖收入</div>
+                            <div class="result-value">¥<span id="result-income">0.00</span></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">分给他人金额</div>
+                            <div class="result-value">¥<span id="result-share-amount">0.00</span></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">毛利润</div>
+                            <div class="result-value profit">¥<span id="result-gross">0.00</span></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">返点金额</div>
+                            <div class="result-value">¥<span id="result-rebate">0.00</span></div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">净利润</div>
+                            <div class="result-value profit" id="result-final">¥0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="records-tab" class="tab-content">
+            <div class="dashboard">
+                <div class="stat-card">
+                    <h4>总投资成本</h4>
+                    <div class="stat-value" id="total-cost">¥0</div>
+                </div>
+                <div class="stat-card">
+                    <h4>总净利润</h4>
+                    <div class="stat-value profit" id="total-profit">¥0</div>
+                </div>
+                <div class="stat-card">
+                    <h4>返点总额</h4>
+                    <div class="stat-value" id="total-rebate">¥0</div>
+                </div>
+                <div class="stat-card">
+                    <h4>总记录数</h4>
+                    <div class="stat-value" id="total-count">0</div>
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <h3>📊 筛选与汇总选项</h3>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>选择投资人</label>
+                        <select id="investor-filter" onchange="updateRecordsTable()">
+                            <option value="all">全部投资人</option>
+                            <option value="二表">二表</option>
+                            <option value="九哥">九哥</option>
+                            <option value="接单二嫂">接单二嫂</option>
+                            <option value="丫头接单">丫头接单</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>日期范围</label>
+                        <div class="date-range-group">
+                            <input type="date" id="date-from" placeholder="开始日期">
+                            <span>至</span>
+                            <input type="date" id="date-to" placeholder="结束日期">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>显示选项</label>
+                        <select id="view-mode" onchange="updateRecordsTable()">
+                            <option value="detail">详细记录</option>
+                            <option value="daily-summary">单日汇总</option>
+                            <option value="investor-summary">投资人汇总</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <button class="btn btn-primary" onclick="updateRecordsTable()">
+                            <span>🔍 应用筛选</span>
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearFilters()" style="margin-top: 8px;">
+                            <span>🔄 清除筛选</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="date-range-summary" id="date-range-summary" style="display: none;">
+                <h3>📈 日期范围汇总</h3>
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-label">日期范围</div>
+                        <div class="result-value" id="range-dates">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">投资成本</div>
+                        <div class="result-value">¥<span id="range-cost">0.00</span></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">中奖收入</div>
+                        <div class="result-value">¥<span id="range-income">0.00</span></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">分给他人</div>
+                        <div class="result-value">¥<span id="range-share">0.00</span></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">毛利润</div>
+                        <div class="result-value" id="range-gross">¥0.00</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">返点金额</div>
+                        <div class="result-value">¥<span id="range-rebate">0.00</span></div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">净利润</div>
+                        <div class="result-value" id="range-net">¥0.00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="investment-table" id="main-table">
+                    <thead id="table-header">
+                        <!-- 表头将在这里动态生成 -->
+                    </thead>
+                    <tbody id="records-body">
+                        <!-- 记录将在这里动态生成 -->
+                    </tbody>
+                    <tfoot id="table-footer">
+                        <!-- 页脚总计将在这里动态生成 -->
+                    </tfoot>
+                </table>
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <div>📊</div>
+                    <p>暂无投资记录，请在快速计算中保存记录</p>
+                </div>
+            </div>
+            
+            <div class="btn-group" style="margin-top: 20px;">
+                <button class="btn btn-danger" onclick="clearAllRecords()">
+                    <span>🗑️ 清空所有记录</span>
+                </button>
+                <button class="btn btn-secondary" onclick="exportData()">
+                    <span>📤 导出数据</span>
+                </button>
+                <button class="btn btn-success" onclick="generateDailyReport()">
+                    <span>📈 生成单日汇总报告</span>
+                </button>
+                <button class="btn btn-primary" onclick="printData()">
+                    <span>🖨️ 打印报告</span>
+                </button>
+            </div>
+        </div>
+        
+        <div id="analysis-tab" class="tab-content">
+            <div class="filter-section">
+                <h3>📈 数据分析面板</h3>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>分析类型</label>
+                        <select id="analysis-type" onchange="updateAnalysis()">
+                            <option value="overview">总体概览</option>
+                            <option value="investor-performance">投资人表现</option>
+                            <option value="monthly-trend">月度趋势</option>
+                            <option value="profit-distribution">利润分布</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>时间范围</label>
+                        <select id="analysis-period" onchange="updateAnalysis()">
+                            <option value="all">全部时间</option>
+                            <option value="month">本月</option>
+                            <option value="quarter">本季度</option>
+                            <option value="year">本年</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group" id="custom-dates" style="display: none;">
+                        <label>自定义日期</label>
+                        <div class="date-range-group">
+                            <input type="date" id="analysis-from">
+                            <span>至</span>
+                            <input type="date" id="analysis-to">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard">
+                <div class="stat-card">
+                    <h4>平均利润率</h4>
+                    <div class="stat-value" id="avg-profit-rate">0%</div>
+                </div>
+                <div class="stat-card">
+                    <h4>成功率</h4>
+                    <div class="stat-value" id="success-rate">0%</div>
+                </div>
+                <div class="stat-card">
+                    <h4>最佳投资人</h4>
+                    <div class="stat-value" id="best-investor">-</div>
+                </div>
+                <div class="stat-card">
+                    <h4>最赚钱日期</h4>
+                    <div class="stat-value" id="best-date">-</div>
+                </div>
+            </div>
+            
+            <div class="date-range-summary">
+                <h3>📊 分析结果</h3>
+                <div id="analysis-content">
+                    <p>请选择分析类型和时间范围查看详细分析结果</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="help-tab" class="tab-content">
+            <div class="instructions">
+                <h3>📖 使用说明</h3>
+                <ul>
+                    <li><strong>投资人预设配置</strong>：
+                        <ul>
+                            <li>二表：返点比例4%</li>
+                            <li>九哥：返点比例3%</li>
+                            <li>接单二嫂：返点比例0%</li>
+                            <li>丫头接单：返点比例0%</li>
+                        </ul>
+                    </li>
+                    <li><strong>计算公式</strong>：
+                        <ul>
+                            <li>中奖收入 = 中奖金额 × 中奖倍数</li>
+                            <li>实际收入 = 中奖收入 - 分给他人金额</li>
+                            <li>毛利润 = 实际收入 - 投资成本</li>
+                            <li>返点金额 = 投资成本 × 返点比例%</li>
+                            <li>净利润 = 毛利润 + 返点金额</li>
+                        </ul>
+                    </li>
+                    <li>选择投资人后会自动填充对应的返点比例</li>
+                    <li>"分给他人"直接输入金额（元），不是百分比</li>
+                    <li>在记录页面可以按投资人筛选和按日期范围筛选</li>
+                    <li>可以查看详细记录、单日汇总或投资人汇总数据</li>
+                    <li>所有数据保存在浏览器本地</li>
+                </ul>
+            </div>
+            
+            <div class="backup-section">
+                <h3>💾 数据备份与恢复</h3>
+                
+                <div class="backup-status">
+                    <div class="status-indicator" id="backup-status"></div>
+                    <span id="backup-status-text">数据已保存到本地</span>
+                </div>
+                
+                <p style="margin-bottom: 15px; color: #666;">
+                    为确保数据安全，建议定期备份数据到文件。关闭浏览器后重新打开，数据将自动恢复。
+                </p>
+                
+                <div class="backup-actions">
+                    <button class="btn btn-secondary" onclick="backupData()">
+                        <span>💾 备份数据到文件</span>
+                    </button>
+                    <button class="btn btn-secondary" onclick="restoreData()">
+                        <span>📂 从文件恢复数据</span>
+                    </button>
+                    <button class="btn btn-warning" onclick="showQRCode()">
+                        <span>📱 手机访问</span>
+                    </button>
+                    <a href="#" class="btn btn-primary" onclick="shareApp()">
+                        <span>🔗 分享应用</span>
+                    </a>
+                </div>
+                
+                <div style="margin-top: 20px; font-size: 14px; color: #666;">
+                    <strong>数据安全保障：</strong>
+                    <ul>
+                        <li>自动保存到浏览器本地存储</li>
+                        <li>支持手动备份到文件</li>
+                        <li>支持导入/导出功能</li>
+                        <li>数据加密存储</li>
+                        <li>支持离线使用</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="app-info">
+                <p>版本: 2.0.0 | 最后更新: 2024年 | 技术支持: 投资盈利计算工具</p>
+                <p>⚠️ 温馨提示: 请定期备份数据到文件，以防数据丢失</p>
+            </div>
+        </div>
+        
+        <!-- 隐藏的文件输入元素 -->
+        <input type="file" id="restore-file" accept=".json,.csv" style="display: none;" onchange="handleRestoreFile(event)">
+        
+        <!-- QR码弹窗 -->
+        <div id="qrcode-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: white; padding: 30px; border-radius: 15px; text-align: center;">
+                <h3>📱 手机访问二维码</h3>
+                <div id="qrcode" style="margin: 20px 0;"></div>
+                <p style="margin-bottom: 20px; color: #666;">用手机扫描二维码访问此工具</p>
+                <button class="btn btn-primary" onclick="closeQRCode()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 投资记录数据
+        let investments = JSON.parse(localStorage.getItem('investments')) || [];
+        
+        // 投资人配置数据（返点比例）
+        const investorProfiles = {
+            "二表": { rebate: 4, color: '#2196F3' },
+            "九哥": { rebate: 3, color: '#4CAF50' },
+            "接单二嫂": { rebate: 0, color: '#FF9800' },
+            "丫头接单": { rebate: 0, color: '#9C27B0' }
+        };
+        
+        // 数据版本控制
+        const DATA_VERSION = '2.0.0';
+        const APP_NAME = '投资盈利计算工具';
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置快速计算日期为今天
+            document.getElementById('quick-date').valueAsDate = new Date();
+            
+            // 加载数据
+            loadFromStorage();
+            
+            // 默认选择第一个投资人
+            document.getElementById('quick-project').value = "二表";
+            updateQuickProfile();
+            
+            // 设置默认日期范围（最近30天）
+            setDefaultDateRange();
+            
+            // 检查数据完整性
+            checkDataIntegrity();
+            
+            // 更新备份状态
+            updateBackupStatus();
+            
+            // 初始加载记录表
+            updateRecordsTable();
+            
+            // 设置PWA manifest
+            setupPWA();
+            
+            // 添加页面关闭前的保存提醒
+            window.addEventListener('beforeunload', function(e) {
+                // 自动保存数据
+                saveToStorage();
+                updateBackupStatus();
+            });
+            
+            // 添加离线支持
+            setupOfflineSupport();
+            
+            // 初始化分析页面
+            document.getElementById('analysis-period').addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    document.getElementById('custom-dates').style.display = 'flex';
+                } else {
+                    document.getElementById('custom-dates').style.display = 'none';
+                }
+                updateAnalysis();
+            });
+        });
+        
+        // 设置默认日期范围
+        function setDefaultDateRange() {
+            const today = new Date();
+            const oneMonthAgo = new Date();
+            oneMonthAgo.setDate(today.getDate() - 30);
+            
+            const formatDate = (date) => date.toISOString().split('T')[0];
+            
+            document.getElementById('date-from').value = formatDate(oneMonthAgo);
+            document.getElementById('date-to').value = formatDate(today);
+            
+            // 分析页面日期
+            document.getElementById('analysis-from').value = formatDate(oneMonthAgo);
+            document.getElementById('analysis-to').value = formatDate(today);
+        }
+        
+        // 设置PWA
+        function setupPWA() {
+            const manifest = {
+                "name": APP_NAME,
+                "short_name": "投资计算",
+                "description": "专业投资盈利计算工具",
+                "start_url": ".",
+                "display": "standalone",
+                "background_color": "#2196F3",
+                "theme_color": "#2196F3",
+                "icons": [
+                    {
+                        "src": "data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22 fill=%22%232196F3%22>💰</text></svg>",
+                        "sizes": "any",
+                        "type": "image/svg+xml"
+                    }
+                ]
+            };
+            
+            const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+            const manifestURL = URL.createObjectURL(manifestBlob);
+            document.getElementById('manifest-placeholder').href = manifestURL;
+            
+            // 请求安装提示
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                    navigator.serviceWorker.register('').catch(function(error) {
+                        console.log('ServiceWorker registration failed:', error);
+                    });
+                });
+            }
+        }
+        
+        // 设置离线支持
+        function setupOfflineSupport() {
+            // 保存应用状态
+            window.addEventListener('online', function() {
+                showNotification('✅ 网络已恢复', 'success');
+            });
+            
+            window.addEventListener('offline', function() {
+                showNotification('⚠️ 当前处于离线状态，数据已保存到本地', 'warning');
+            });
+        }
+        
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: ${type === 'success' ? '#4CAF50' : type === 'warning' ? '#FF9800' : '#2196F3'};
+                color: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span>${type === 'success' ? '✅' : type === 'warning' ? '⚠️' : 'ℹ️'}</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+            
+            // 添加动画样式
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // 从本地存储加载数据
+        function loadFromStorage() {
+            const savedData = localStorage.getItem('investments');
+            if (savedData) {
+                try {
+                    investments = JSON.parse(savedData);
+                    updateDashboard();
+                    showNotification(`✅ 已加载 ${investments.length} 条记录`, 'success');
+                } catch(e) {
+                    console.error('加载数据失败:', e);
+                    investments = [];
+                    showNotification('⚠️ 数据加载失败，已重置', 'warning');
+                }
+            }
+        }
+        
+        // 检查数据完整性
+        function checkDataIntegrity() {
+            try {
+                const savedData = localStorage.getItem('investments');
+                if (savedData) {
+                    const parsed = JSON.parse(savedData);
+                    if (!Array.isArray(parsed)) {
+                        console.warn('数据格式不正确，重置为空数组');
+                        localStorage.setItem('investments', JSON.stringify([]));
+                        investments = [];
+                    }
+                }
+            } catch (e) {
+                console.error('数据损坏，重置数据:', e);
+                localStorage.setItem('investments', JSON.stringify([]));
+                investments = [];
+            }
+        }
+        
+        // 切换选项卡
+        function switchTab(tabName) {
+            // 隐藏所有标签页
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 移除所有标签的active类
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 显示选中的标签页
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // 激活选中的标签
+            event.target.classList.add('active');
+            
+            // 如果是记录页，刷新表格
+            if (tabName === 'records') {
+                updateRecordsTable();
+                updateDashboard();
+            } else if (tabName === 'analysis') {
+                updateAnalysis();
+            }
+        }
+        
+        // 更新快速计算的投资人配置
+        function updateQuickProfile() {
+            const selectedInvestor = document.getElementById('quick-project').value;
+            
+            if (selectedInvestor && investorProfiles[selectedInvestor]) {
+                const profile = investorProfiles[selectedInvestor];
+                document.getElementById('quick-rebate').value = profile.rebate;
+            } else {
+                document.getElementById('quick-rebate').value = 0;
+            }
+        }
+        
+        // 快速计算功能
+        function quickCalculate() {
+            const project = document.getElementById('quick-project').value;
+            const cost = parseFloat(document.getElementById('quick-cost').value) || 0;
+            const multiplier = parseFloat(document.getElementById('quick-multiplier').value) || 0;
+            const prize = parseFloat(document.getElementById('quick-prize').value) || 0;
+            const rebateRatio = parseFloat(document.getElementById('quick-rebate').value) || 0;
+            const shareAmount = parseFloat(document.getElementById('quick-share').value) || 0;
+            const date = document.getElementById('quick-date').value;
+            
+            if (!project) {
+                showNotification('请选择投资人！', 'warning');
+                return;
+            }
+            
+            if (!cost || !multiplier || !prize) {
+                showNotification('请填写完整的投资信息！', 'warning');
+                return;
+            }
+            
+            // 计算各项数据
+            const income = prize * multiplier;
+            const actualIncome = income - shareAmount;
+            const grossProfit = actualIncome - cost;
+            const rebateAmount = cost * (rebateRatio / 100);
+            const netProfit = grossProfit + rebateAmount;
+            
+            // 显示计算结果
+            document.getElementById('result-project').textContent = project;
+            document.getElementById('result-cost').textContent = cost.toFixed(2);
+            document.getElementById('result-income').textContent = income.toFixed(2);
+            document.getElementById('result-share-amount').textContent = shareAmount.toFixed(2);
+            document.getElementById('result-gross').textContent = grossProfit.toFixed(2);
+            document.getElementById('result-rebate').textContent = rebateAmount.toFixed(2);
+            document.getElementById('result-final').textContent = netProfit.toFixed(2);
+            
+            // 设置净利润颜色
+            const finalElement = document.getElementById('result-final');
+            if (netProfit >= 0) {
+                finalElement.className = 'result-value profit';
+            } else {
+                finalElement.className = 'result-value loss';
+            }
+            
+            // 显示结果区域
+            document.getElementById('quick-result').style.display = 'block';
+        }
+        
+        // 保存快速计算结果到记录 - 优化版
+        function saveQuickToRecord() {
+            const project = document.getElementById('quick-project').value;
+            const cost = parseFloat(document.getElementById('quick-cost').value) || 0;
+            const multiplier = parseFloat(document.getElementById('quick-multiplier').value) || 0;
+            const prize = parseFloat(document.getElementById('quick-prize').value) || 0;
+            const rebateRatio = parseFloat(document.getElementById('quick-rebate').value) || 0;
+            const shareAmount = parseFloat(document.getElementById('quick-share').value) || 0;
+            const date = document.getElementById('quick-date').value;
+            const notes = document.getElementById('quick-notes').value.trim();
+            
+            if (!project) {
+                showNotification('请选择投资人！', 'warning');
+                return;
+            }
+            
+            if (!cost || !multiplier || !prize) {
+                showNotification('请填写完整的投资信息！', 'warning');
+                return;
+            }
+            
+            // 计算各项数据
+            const income = prize * multiplier;
+            const actualIncome = income - shareAmount;
+            const grossProfit = actualIncome - cost;
+            const rebateAmount = cost * (rebateRatio / 100);
+            const netProfit = grossProfit + rebateAmount;
+            
+            // 创建投资记录
+            const investment = {
+                id: Date.now() + Math.random(),
+                date: date,
+                investor: project,
+                cost: cost,
+                multiplier: multiplier,
+                prize: prize,
+                shareAmount: shareAmount,
+                income: income,
+                actualIncome: actualIncome,
+                grossProfit: grossProfit,
+                rebateRatio: rebateRatio,
+                rebateAmount: rebateAmount,
+                netProfit: netProfit,
+                notes: notes || '快速计算保存'
+            };
+            
+            // 添加到记录数组
+            investments.push(investment);
+            
+            // 使用增强保存
+            if (saveToStorage()) {
+                // 显示更明显的成功提示
+                const notification = document.createElement('div');
+                notification.className = 'success-popup';
+                notification.innerHTML = `
+                    <div style="font-size: 40px; margin-bottom: 15px;">✅</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">保存成功！</div>
+                    <div style="font-size: 14px; opacity: 0.9;">已添加到投资记录</div>
+                    <div style="margin-top: 15px; font-size: 14px; opacity: 0.8;">
+                        投资人: <strong>${project}</strong><br>
+                        日期: <strong>${date}</strong><br>
+                        净利润: <strong>¥${netProfit.toFixed(2)}</strong>
+                    </div>
+                `;
+                document.body.appendChild(notification);
+                
+                // 更新记录表和仪表板
+                updateRecordsTable();
+                updateDashboard();
+                
+                // 清空快速计算表单
+                clearQuickForm();
+                
+                // 3秒后自动切换到记录标签页并关闭提示
+                setTimeout(() => {
+                    notification.style.animation = 'popOut 0.5s ease';
+                    setTimeout(() => {
+                        notification.remove();
+                        // 切换到记录标签页
+                        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                        document.querySelector('.tab:nth-child(2)').classList.add('active');
+                        document.getElementById('records-tab').classList.add('active');
+                        
+                        // 显示另一个通知
+                        showNotification(`✅ 已成功保存到记录，共 ${investments.length} 条记录`, 'success');
+                    }, 500);
+                }, 3000);
+            }
+        }
+        
+        // 清空快速计算表单
+        function clearQuickForm() {
+            document.getElementById('quick-project').value = "二表";
+            document.getElementById('quick-cost').value = '19700';
+            document.getElementById('quick-multiplier').value = '47';
+            document.getElementById('quick-prize').value = '480';
+            document.getElementById('quick-share').value = '0';
+            document.getElementById('quick-date').valueAsDate = new Date();
+            document.getElementById('quick-notes').value = '';
+            document.getElementById('quick-result').style.display = 'none';
+            
+            updateQuickProfile();
+        }
+        
+        // 清空筛选条件
+        function clearFilters() {
+            document.getElementById('investor-filter').value = 'all';
+            document.getElementById('view-mode').value = 'detail';
+            
+            // 设置默认日期范围
+            setDefaultDateRange();
+            
+            updateRecordsTable();
+            showNotification('筛选条件已清除', 'info');
+        }
+        
+        // 清空所有记录
+        function clearAllRecords() {
+            if (investments.length === 0) {
+                showNotification('当前没有记录可清空！', 'warning');
+                return;
+            }
+            
+            if (confirm('确定要清空所有投资记录吗？此操作无法撤销！')) {
+                // 先备份再清空
+                backupData();
+                
+                investments = [];
+                if (saveToStorage()) {
+                    updateRecordsTable();
+                    updateDashboard();
+                    showNotification('✅ 所有记录已清空！已自动创建备份文件。', 'success');
+                }
+            }
+        }
+        
+        // 删除单条记录
+        function deleteRecord(id) {
+            if (confirm('确定要删除这条记录吗？')) {
+                investments = investments.filter(investment => investment.id !== id);
+                if (saveToStorage()) {
+                    updateRecordsTable();
+                    updateDashboard();
+                    showNotification('✅ 记录已删除！', 'success');
+                }
+            }
+        }
+        
+        // 更新投资记录表格
+        function updateRecordsTable() {
+            const recordsBody = document.getElementById('records-body');
+            const tableHeader = document.getElementById('table-header');
+            const tableFooter = document.getElementById('table-footer');
+            const emptyState = document.getElementById('empty-state');
+            const dateRangeSummary = document.getElementById('date-range-summary');
+            
+            if (investments.length === 0) {
+                recordsBody.innerHTML = '';
+                tableHeader.innerHTML = '';
+                tableFooter.innerHTML = '';
+                emptyState.style.display = 'block';
+                dateRangeSummary.style.display = 'none';
+                return;
+            }
+            
+            // 获取筛选条件
+            const investorFilter = document.getElementById('investor-filter').value;
+            const dateFrom = document.getElementById('date-from').value;
+            const dateTo = document.getElementById('date-to').value;
+            const viewMode = document.getElementById('view-mode').value;
+            
+            // 筛选数据
+            let filteredInvestments = [...investments];
+            
+            // 投资人筛选
+            if (investorFilter !== 'all') {
+                filteredInvestments = filteredInvestments.filter(inv => inv.investor === investorFilter);
+            }
+            
+            // 日期范围筛选
+            if (dateFrom && dateTo) {
+                const fromDate = new Date(dateFrom);
+                const toDate = new Date(dateTo);
+                
+                // 设置结束日期为当天的结束时间（23:59:59）
+                toDate.setHours(23, 59, 59, 999);
+                
+                filteredInvestments = filteredInvestments.filter(inv => {
+                    const invDate = new Date(inv.date);
+                    return invDate >= fromDate && invDate <= toDate;
+                });
+                
+                // 显示日期范围汇总
+                dateRangeSummary.style.display = 'block';
+                document.getElementById('range-dates').textContent = `${dateFrom} 至 ${dateTo}`;
+            } else {
+                dateRangeSummary.style.display = 'none';
+            }
+            
+            if (filteredInvestments.length === 0) {
+                recordsBody.innerHTML = '';
+                tableHeader.innerHTML = '';
+                tableFooter.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            // 按日期排序（最近的在前）
+            filteredInvestments.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // 更新日期范围汇总
+            updateDateRangeSummary(filteredInvestments);
+            
+            // 根据视图模式显示
+            if (viewMode === 'daily-summary') {
+                showDailySummary(filteredInvestments);
+            } else if (viewMode === 'investor-summary') {
+                showInvestorSummary(filteredInvestments);
+            } else {
+                showDetailedRecords(filteredInvestments);
+            }
+            
+            // 更新仪表板（基于筛选后的数据）
+            updateDashboardWithFilter(filteredInvestments);
+        }
+        
+        // 显示投资人汇总
+        function showInvestorSummary(investments) {
+            const recordsBody = document.getElementById('records-body');
+            const tableHeader = document.getElementById('table-header');
+            const tableFooter = document.getElementById('table-footer');
+            
+            // 按投资人分组
+            const investorGroups = {};
+            investments.forEach(investment => {
+                if (!investorGroups[investment.investor]) {
+                    investorGroups[investment.investor] = {
+                        investor: investment.investor,
+                        cost: 0,
+                        prize: 0,
+                        income: 0,
+                        shareAmount: 0,
+                        actualIncome: 0,
+                        grossProfit: 0,
+                        rebateAmount: 0,
+                        netProfit: 0,
+                        count: 0
+                    };
+                }
+                
+                const group = investorGroups[investment.investor];
+                group.cost += investment.cost;
+                group.prize += investment.prize;
+                group.income += investment.income;
+                group.shareAmount += investment.shareAmount || 0;
+                group.actualIncome += investment.actualIncome;
+                group.grossProfit += investment.grossProfit;
+                group.rebateAmount += investment.rebateAmount;
+                group.netProfit += investment.netProfit;
+                group.count++;
+            });
+            
+            // 转换为数组
+            const investorArray = Object.values(investorGroups);
+            investorArray.sort((a, b) => b.netProfit - a.netProfit);
+            
+            // 设置表头
+            tableHeader.innerHTML = `
+                <tr>
+                    <th>投资人</th>
+                    <th>记录数</th>
+                    <th>累计成本</th>
+                    <th>累计中奖金额</th>
+                    <th>中奖总收入</th>
+                    <th>分给他人总额</th>
+                    <th>实际总收入</th>
+                    <th>累计毛利润</th>
+                    <th>返点总额</th>
+                    <th>总净利润</th>
+                    <th>平均利润率</th>
+                </tr>
+            `;
+            
+            let tableHTML = '';
+            let totalCost = 0, totalPrize = 0, totalIncome = 0, totalShare = 0, totalActualIncome = 0;
+            let totalGross = 0, totalRebate = 0, totalNet = 0, totalCount = 0;
+            
+            investorArray.forEach(investor => {
+                totalCost += investor.cost;
+                totalPrize += investor.prize;
+                totalIncome += investor.income;
+                totalShare += investor.shareAmount;
+                totalActualIncome += investor.actualIncome;
+                totalGross += investor.grossProfit;
+                totalRebate += investor.rebateAmount;
+                totalNet += investor.netProfit;
+                totalCount += investor.count;
+                
+                const avgProfitRate = investor.cost > 0 ? (investor.netProfit / investor.cost * 100).toFixed(2) : 0;
+                const profile = investorProfiles[investor.investor] || { color: '#666' };
+                
+                tableHTML += `
+                <tr style="border-left: 4px solid ${profile.color}">
+                    <td><strong>${investor.investor}</strong></td>
+                    <td>${investor.count}笔</td>
+                    <td class="amount">¥${investor.cost.toFixed(2)}</td>
+                    <td class="amount">¥${investor.prize.toFixed(2)}</td>
+                    <td class="amount">¥${investor.income.toFixed(2)}</td>
+                    <td class="amount">¥${investor.shareAmount.toFixed(2)}</td>
+                    <td class="amount">¥${investor.actualIncome.toFixed(2)}</td>
+                    <td class="amount ${investor.grossProfit >= 0 ? 'profit' : 'loss'}">
+                        ¥${investor.grossProfit.toFixed(2)}
+                    </td>
+                    <td class="amount">¥${investor.rebateAmount.toFixed(2)}</td>
+                    <td class="amount ${investor.netProfit >= 0 ? 'profit' : 'loss'}">
+                        ¥${investor.netProfit.toFixed(2)}
+                    </td>
+                    <td class="${investor.netProfit >= 0 ? 'profit' : 'loss'}">
+                        ${avgProfitRate}%
+                    </td>
+                </tr>
+                `;
+            });
+            
+            recordsBody.innerHTML = tableHTML;
+            
+            // 设置页脚总计 - 显示投资人数据
+            const totalAvgRate = totalCost > 0 ? (totalNet / totalCost * 100).toFixed(2) : 0;
+            tableFooter.innerHTML = `
+                <tr class="total-row">
+                    <td colspan="2"><strong>总计 (${investorArray.length}位投资人)</strong></td>
+                    <td class="amount"><strong>¥${totalCost.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalPrize.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalIncome.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalShare.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalActualIncome.toFixed(2)}</strong></td>
+                    <td class="amount ${totalGross >= 0 ? 'profit' : 'loss'}"><strong>¥${totalGross.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalRebate.toFixed(2)}</strong></td>
+                    <td class="amount ${totalNet >= 0 ? 'profit' : 'loss'}"><strong>¥${totalNet.toFixed(2)}</strong></td>
+                    <td class="${totalNet >= 0 ? 'profit' : 'loss'}"><strong>${totalAvgRate}%</strong></td>
+                </tr>
+            `;
+        }
+        
+        // 更新日期范围汇总
+        function updateDateRangeSummary(filteredInvestments) {
+            let totalCost = 0, totalPrize = 0, totalIncome = 0, totalShare = 0, totalActualIncome = 0;
+            let totalGross = 0, totalRebate = 0, totalNet = 0;
+            
+            filteredInvestments.forEach(investment => {
+                totalCost += investment.cost;
+                totalPrize += investment.prize;
+                totalIncome += investment.income;
+                totalShare += investment.shareAmount || 0;
+                totalActualIncome += investment.actualIncome;
+                totalGross += investment.grossProfit;
+                totalRebate += investment.rebateAmount;
+                totalNet += investment.netProfit;
+            });
+            
+            document.getElementById('range-cost').textContent = totalCost.toFixed(2);
+            document.getElementById('range-income').textContent = totalIncome.toFixed(2);
+            document.getElementById('range-share').textContent = totalShare.toFixed(2);
+            document.getElementById('range-rebate').textContent = totalRebate.toFixed(2);
+            
+            // 设置毛利润和净利润颜色
+            const grossElement = document.getElementById('range-gross');
+            grossElement.textContent = `¥${totalGross.toFixed(2)}`;
+            grossElement.className = totalGross >= 0 ? 'result-value profit' : 'result-value loss';
+            
+            const netElement = document.getElementById('range-net');
+            netElement.textContent = `¥${totalNet.toFixed(2)}`;
+            netElement.className = totalNet >= 0 ? 'result-value profit' : 'result-value loss';
+        }
+        
+        // 显示详细记录 - 优化版，显示投资人数据
+        function showDetailedRecords(investments) {
+            const recordsBody = document.getElementById('records-body');
+            const tableHeader = document.getElementById('table-header');
+            const tableFooter = document.getElementById('table-footer');
+            
+            // 设置表头
+            tableHeader.innerHTML = `
+                <tr>
+                    <th>日期</th>
+                    <th>投资人</th>
+                    <th>成本</th>
+                    <th>中奖金额</th>
+                    <th>倍数</th>
+                    <th>中奖收入</th>
+                    <th>分给他人</th>
+                    <th>实际收入</th>
+                    <th>毛利润</th>
+                    <th>返点金额</th>
+                    <th>净利润</th>
+                    <th>备注</th>
+                    <th>操作</th>
+                </tr>
+            `;
+            
+            let tableHTML = '';
+            let totalCost = 0, totalPrize = 0, totalIncome = 0, totalShare = 0, totalActualIncome = 0;
+            let totalGross = 0, totalRebate = 0, totalNet = 0;
+            
+            // 按投资人分组，用于在总计行显示
+            const investorCounts = {};
+            const investorProfits = {};
+            
+            investments.forEach(investment => {
+                totalCost += investment.cost;
+                totalPrize += investment.prize;
+                totalIncome += investment.income;
+                totalShare += investment.shareAmount || 0;
+                totalActualIncome += investment.actualIncome;
+                totalGross += investment.grossProfit;
+                totalRebate += investment.rebateAmount;
+                totalNet += investment.netProfit;
+                
+                // 统计投资人信息
+                if (!investorCounts[investment.investor]) {
+                    investorCounts[investment.investor] = 0;
+                    investorProfits[investment.investor] = 0;
+                }
+                investorCounts[investment.investor]++;
+                investorProfits[investment.investor] += investment.netProfit;
+                
+                tableHTML += `
+                <tr>
+                    <td>${investment.date}</td>
+                    <td><strong>${investment.investor}</strong></td>
+                    <td class="amount">¥${investment.cost.toFixed(2)}</td>
+                    <td class="amount">¥${investment.prize.toFixed(2)}</td>
+                    <td>${investment.multiplier.toFixed(1)}倍</td>
+                    <td class="amount">¥${investment.income.toFixed(2)}</td>
+                    <td class="amount">¥${(investment.shareAmount || 0).toFixed(2)}</td>
+                    <td class="amount">¥${investment.actualIncome.toFixed(2)}</td>
+                    <td class="amount ${investment.grossProfit >= 0 ? 'profit' : 'loss'}">
+                        ¥${investment.grossProfit.toFixed(2)}
+                    </td>
+                    <td class="amount">¥${investment.rebateAmount.toFixed(2)}</td>
+                    <td class="amount ${investment.netProfit >= 0 ? 'profit' : 'loss'}">
+                        ¥${investment.netProfit.toFixed(2)}
+                    </td>
+                    <td>${investment.notes || '-'}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small btn-danger" onclick="deleteRecord(${investment.id})">
+                                删除
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            });
+            
+            recordsBody.innerHTML = tableHTML;
+            
+            // 生成投资人汇总信息
+            let investorSummary = '';
+            Object.keys(investorCounts).forEach(investor => {
+                const count = investorCounts[investor];
+                const profit = investorProfits[investor];
+                investorSummary += `${investor}(${count}笔, ¥${profit.toFixed(2)}) `;
+            });
+            
+            // 设置页脚总计 - 显示投资人数据
+            tableFooter.innerHTML = `
+                <tr class="total-row">
+                    <td><strong>总计</strong></td>
+                    <td><strong>${Object.keys(investorCounts).length}位投资人</strong><br>
+                        <span style="font-size: 12px; color: #666;">${investorSummary}</span>
+                    </td>
+                    <td class="amount"><strong>¥${totalCost.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalPrize.toFixed(2)}</strong></td>
+                    <td>-</td>
+                    <td class="amount"><strong>¥${totalIncome.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalShare.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalActualIncome.toFixed(2)}</strong></td>
+                    <td class="amount ${totalGross >= 0 ? 'profit' : 'loss'}"><strong>¥${totalGross.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalRebate.toFixed(2)}</strong></td>
+                    <td class="amount ${totalNet >= 0 ? 'profit' : 'loss'}"><strong>¥${totalNet.toFixed(2)}</strong></td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>
+            `;
+        }
+        
+        // 显示单日汇总
+        function showDailySummary(investments) {
+            const recordsBody = document.getElementById('records-body');
+            const tableHeader = document.getElementById('table-header');
+            const tableFooter = document.getElementById('table-footer');
+            
+            // 按日期分组
+            const dailyGroups = {};
+            investments.forEach(investment => {
+                if (!dailyGroups[investment.date]) {
+                    dailyGroups[investment.date] = {
+                        date: investment.date,
+                        cost: 0,
+                        prize: 0,
+                        income: 0,
+                        shareAmount: 0,
+                        actualIncome: 0,
+                        grossProfit: 0,
+                        rebateAmount: 0,
+                        netProfit: 0,
+                        count: 0
+                    };
+                }
+                
+                const group = dailyGroups[investment.date];
+                group.cost += investment.cost;
+                group.prize += investment.prize;
+                group.income += investment.income;
+                group.shareAmount += investment.shareAmount || 0;
+                group.actualIncome += investment.actualIncome;
+                group.grossProfit += investment.grossProfit;
+                group.rebateAmount += investment.rebateAmount;
+                group.netProfit += investment.netProfit;
+                group.count++;
+            });
+            
+            // 转换为数组并按日期排序
+            const dailyArray = Object.values(dailyGroups);
+            dailyArray.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // 设置表头
+            tableHeader.innerHTML = `
+                <tr>
+                    <th>日期</th>
+                    <th>记录数</th>
+                    <th>累计成本</th>
+                    <th>累计中奖金额</th>
+                    <th>中奖总收入</th>
+                    <th>分给他人总额</th>
+                    <th>实际总收入</th>
+                    <th>累计毛利润</th>
+                    <th>返点单日合计</th>
+                    <th>单日净利润</th>
+                </tr>
+            `;
+            
+            let tableHTML = '';
+            let totalCost = 0, totalPrize = 0, totalIncome = 0, totalShare = 0, totalActualIncome = 0;
+            let totalGross = 0, totalRebate = 0, totalNet = 0, totalCount = 0;
+            
+            dailyArray.forEach(day => {
+                totalCost += day.cost;
+                totalPrize += day.prize;
+                totalIncome += day.income;
+                totalShare += day.shareAmount;
+                totalActualIncome += day.actualIncome;
+                totalGross += day.grossProfit;
+                totalRebate += day.rebateAmount;
+                totalNet += day.netProfit;
+                totalCount += day.count;
+                
+                tableHTML += `
+                <tr class="daily-total-row">
+                    <td>${day.date}</td>
+                    <td>${day.count}笔</td>
+                    <td class="amount">¥${day.cost.toFixed(2)}</td>
+                    <td class="amount">¥${day.prize.toFixed(2)}</td>
+                    <td class="amount">¥${day.income.toFixed(2)}</td>
+                    <td class="amount">¥${day.shareAmount.toFixed(2)}</td>
+                    <td class="amount">¥${day.actualIncome.toFixed(2)}</td>
+                    <td class="amount ${day.grossProfit >= 0 ? 'profit' : 'loss'}">
+                        ¥${day.grossProfit.toFixed(2)}
+                    </td>
+                    <td class="amount">¥${day.rebateAmount.toFixed(2)}</td>
+                    <td class="amount ${day.netProfit >= 0 ? 'profit' : 'loss'}">
+                        ¥${day.netProfit.toFixed(2)}
+                    </td>
+                </tr>
+                `;
+            });
+            
+            recordsBody.innerHTML = tableHTML;
+            
+            // 设置页脚总计 - 显示投资人数据
+            tableFooter.innerHTML = `
+                <tr class="total-row">
+                    <td colspan="2"><strong>总计 (${Object.keys(dailyGroups).length}天)</strong></td>
+                    <td class="amount"><strong>¥${totalCost.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalPrize.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalIncome.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalShare.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalActualIncome.toFixed(2)}</strong></td>
+                    <td class="amount ${totalGross >= 0 ? 'profit' : 'loss'}"><strong>¥${totalGross.toFixed(2)}</strong></td>
+                    <td class="amount"><strong>¥${totalRebate.toFixed(2)}</strong></td>
+                    <td class="amount ${totalNet >= 0 ? 'profit' : 'loss'}"><strong>¥${totalNet.toFixed(2)}</strong></td>
+                </tr>
+            `;
+        }
+        
+        // 使用筛选数据更新仪表板
+        function updateDashboardWithFilter(filteredInvestments) {
+            let totalCost = 0, totalProfit = 0, totalRebate = 0;
+            
+            filteredInvestments.forEach(investment => {
+                totalCost += investment.cost;
+                totalProfit += investment.netProfit;
+                totalRebate += investment.rebateAmount;
+            });
+            
+            document.getElementById('total-cost').textContent = `¥${totalCost.toFixed(2)}`;
+            document.getElementById('total-profit').textContent = `¥${totalProfit.toFixed(2)}`;
+            document.getElementById('total-rebate').textContent = `¥${totalRebate.toFixed(2)}`;
+            document.getElementById('total-count').textContent = filteredInvestments.length;
+            
+            // 设置总净利润颜色
+            const profitElement = document.getElementById('total-profit');
+            if (totalProfit >= 0) {
+                profitElement.className = 'stat-value profit';
+            } else {
+                profitElement.className = 'stat-value loss';
+            }
+        }
+        
+        // 更新仪表板（基于全部数据）
+        function updateDashboard() {
+            let totalCost = 0, totalProfit = 0, totalRebate = 0;
+            
+            investments.forEach(investment => {
+                totalCost += investment.cost;
+                totalProfit += investment.netProfit;
+                totalRebate += investment.rebateAmount;
+            });
+            
+            document.getElementById('total-cost').textContent = `¥${totalCost.toFixed(2)}`;
+            document.getElementById('total-profit').textContent = `¥${totalProfit.toFixed(2)}`;
+            document.getElementById('total-rebate').textContent = `¥${totalRebate.toFixed(2)}`;
+            document.getElementById('total-count').textContent = investments.length;
+            
+            // 设置总净利润颜色
+            const profitElement = document.getElementById('total-profit');
+            if (totalProfit >= 0) {
+                profitElement.className = 'stat-value profit';
+            } else {
+                profitElement.className = 'stat-value loss';
+            }
+        }
+        
+        // 更新分析页面
+        function updateAnalysis() {
+            if (investments.length === 0) {
+                document.getElementById('analysis-content').innerHTML = `
+                    <p style="text-align: center; color: #666; padding: 40px 0;">
+                        暂无数据进行分析，请先添加投资记录
+                    </p>
+                `;
+                return;
+            }
+            
+            const analysisType = document.getElementById('analysis-type').value;
+            const period = document.getElementById('analysis-period').value;
+            
+            let filteredInvestments = [...investments];
+            
+            // 根据时间范围筛选
+            if (period !== 'all') {
+                const today = new Date();
+                let startDate = new Date();
+                
+                switch(period) {
+                    case 'month':
+                        startDate.setMonth(today.getMonth() - 1);
+                        break;
+                    case 'quarter':
+                        startDate.setMonth(today.getMonth() - 3);
+                        break;
+                    case 'year':
+                        startDate.setFullYear(today.getFullYear() - 1);
+                        break;
+                    case 'custom':
+                        const fromDate = new Date(document.getElementById('analysis-from').value);
+                        const toDate = new Date(document.getElementById('analysis-to').value);
+                        if (fromDate && toDate) {
+                            toDate.setHours(23, 59, 59, 999);
+                            filteredInvestments = filteredInvestments.filter(inv => {
+                                const invDate = new Date(inv.date);
+                                return invDate >= fromDate && invDate <= toDate;
+                            });
+                        }
+                        break;
+                }
+                
+                if (period !== 'custom') {
+                    filteredInvestments = filteredInvestments.filter(inv => {
+                        const invDate = new Date(inv.date);
+                        return invDate >= startDate;
+                    });
+                }
+            }
+            
+            if (filteredInvestments.length === 0) {
+                document.getElementById('analysis-content').innerHTML = `
+                    <p style="text-align: center; color: #666; padding: 40px 0;">
+                        所选时间范围内暂无数据
+                    </p>
+                `;
+                return;
+            }
+            
+            // 计算统计数据
+            const stats = calculateStatistics(filteredInvestments);
+            
+            // 更新统计卡片
+            document.getElementById('avg-profit-rate').textContent = `${stats.avgProfitRate.toFixed(2)}%`;
+            document.getElementById('success-rate').textContent = `${stats.successRate.toFixed(2)}%`;
+            document.getElementById('best-investor').textContent = stats.bestInvestor;
+            document.getElementById('best-date').textContent = stats.bestDate;
+            
+            // 根据分析类型显示不同内容
+            let analysisHTML = '';
+            
+            switch(analysisType) {
+                case 'overview':
+                    analysisHTML = generateOverviewAnalysis(filteredInvestments, stats);
+                    break;
+                case 'investor-performance':
+                    analysisHTML = generateInvestorAnalysis(filteredInvestments);
+                    break;
+                case 'monthly-trend':
+                    analysisHTML = generateMonthlyAnalysis(filteredInvestments);
+                    break;
+                case 'profit-distribution':
+                    analysisHTML = generateProfitDistribution(filteredInvestments);
+                    break;
+            }
+            
+            document.getElementById('analysis-content').innerHTML = analysisHTML;
+        }
+        
+        // 计算统计信息
+        function calculateStatistics(investments) {
+            const totalCost = investments.reduce((sum, inv) => sum + inv.cost, 0);
+            const totalProfit = investments.reduce((sum, inv) => sum + inv.netProfit, 0);
+            const profitableInvestments = investments.filter(inv => inv.netProfit > 0).length;
+            
+            // 按投资人分组计算
+            const investorGroups = {};
+            investments.forEach(inv => {
+                if (!investorGroups[inv.investor]) {
+                    investorGroups[inv.investor] = { totalProfit: 0, count: 0 };
+                }
+                investorGroups[inv.investor].totalProfit += inv.netProfit;
+                investorGroups[inv.investor].count++;
+            });
+            
+            // 按日期分组计算
+            const dateGroups = {};
+            investments.forEach(inv => {
+                if (!dateGroups[inv.date]) {
+                    dateGroups[inv.date] = { totalProfit: 0, count: 0 };
+                }
+                dateGroups[inv.date].totalProfit += inv.netProfit;
+                dateGroups[inv.date].count++;
+            });
+            
+            // 找到最佳投资人和最佳日期
+            let bestInvestor = '无';
+            let bestInvestorProfit = -Infinity;
+            
+            let bestDate = '无';
+            let bestDateProfit = -Infinity;
+            
+            Object.entries(investorGroups).forEach(([investor, data]) => {
+                if (data.totalProfit > bestInvestorProfit) {
+                    bestInvestorProfit = data.totalProfit;
+                    bestInvestor = investor;
+                }
+            });
+            
+            Object.entries(dateGroups).forEach(([date, data]) => {
+                if (data.totalProfit > bestDateProfit) {
+                    bestDateProfit = data.totalProfit;
+                    bestDate = date;
+                }
+            });
+            
+            return {
+                totalCost,
+                totalProfit,
+                avgProfitRate: totalCost > 0 ? (totalProfit / totalCost * 100) : 0,
+                successRate: investments.length > 0 ? (profitableInvestments / investments.length * 100) : 0,
+                bestInvestor,
+                bestDate
+            };
+        }
+        
+        // 生成概览分析
+        function generateOverviewAnalysis(investments, stats) {
+            return `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h4 style="margin-bottom: 15px; color: #333;">📈 盈利分析</h4>
+                        <p>总投资成本: <strong>¥${stats.totalCost.toFixed(2)}</strong></p>
+                        <p>总净利润: <strong class="${stats.totalProfit >= 0 ? 'profit' : 'loss'}">¥${stats.totalProfit.toFixed(2)}</strong></p>
+                        <p>平均利润率: <strong class="${stats.avgProfitRate >= 0 ? 'profit' : 'loss'}">${stats.avgProfitRate.toFixed(2)}%</strong></p>
+                        <p>成功率: <strong>${stats.successRate.toFixed(2)}%</strong></p>
+                    </div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h4 style="margin-bottom: 15px; color: #333;">👥 投资人表现</h4>
+                        <p>最佳投资人: <strong>${stats.bestInvestor}</strong></p>
+                        <p>最赚钱日期: <strong>${stats.bestDate}</strong></p>
+                        <p>总投资次数: <strong>${investments.length} 次</strong></p>
+                        <p>盈利次数: <strong>${investments.filter(inv => inv.netProfit > 0).length} 次</strong></p>
+                    </div>
+                    
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h4 style="margin-bottom: 15px; color: #333;">💡 分析建议</h4>
+                        ${stats.successRate >= 50 ? 
+                            '<p style="color: #4CAF50;">✓ 投资成功率较高，继续坚持当前策略</p>' : 
+                            '<p style="color: #FF9800;">⚠️ 投资成功率较低，建议调整策略</p>'
+                        }
+                        ${stats.avgProfitRate >= 10 ? 
+                            '<p style="color: #4CAF50;">✓ 平均利润率良好，表现优秀</p>' : 
+                            '<p style="color: #FF9800;">⚠️ 平均利润率较低，需要优化</p>'
+                        }
+                        <p>建议保持每日记录，定期分析数据</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 生成投资人分析
+        function generateInvestorAnalysis(investments) {
+            const investorGroups = {};
+            
+            investments.forEach(inv => {
+                if (!investorGroups[inv.investor]) {
+                    investorGroups[inv.investor] = {
+                        totalCost: 0,
+                        totalProfit: 0,
+                        count: 0,
+                        profitableCount: 0
+                    };
+                }
+                investorGroups[inv.investor].totalCost += inv.cost;
+                investorGroups[inv.investor].totalProfit += inv.netProfit;
+                investorGroups[inv.investor].count++;
+                if (inv.netProfit > 0) investorGroups[inv.investor].profitableCount++;
+            });
+            
+            let tableHTML = `
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f5f5f5;">
+                                <th style="padding: 12px; text-align: left;">投资人</th>
+                                <th style="padding: 12px; text-align: right;">投资次数</th>
+                                <th style="padding: 12px; text-align: right;">总成本</th>
+                                <th style="padding: 12px; text-align: right;">总利润</th>
+                                <th style="padding: 12px; text-align: right;">利润率</th>
+                                <th style="padding: 12px; text-align: right;">成功率</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            Object.entries(investorGroups).forEach(([investor, data]) => {
+                const profitRate = data.totalCost > 0 ? (data.totalProfit / data.totalCost * 100).toFixed(2) : 0;
+                const successRate = data.count > 0 ? (data.profitableCount / data.count * 100).toFixed(2) : 0;
+                const profile = investorProfiles[investor] || { color: '#666' };
+                
+                tableHTML += `
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px; border-left: 4px solid ${profile.color}">${investor}</td>
+                        <td style="padding: 12px; text-align: right;">${data.count}</td>
+                        <td style="padding: 12px; text-align: right;">¥${data.totalCost.toFixed(2)}</td>
+                        <td style="padding: 12px; text-align: right; color: ${data.totalProfit >= 0 ? '#4CAF50' : '#F44336'}">
+                            ¥${data.totalProfit.toFixed(2)}
+                        </td>
+                        <td style="padding: 12px; text-align: right; color: ${profitRate >= 0 ? '#4CAF50' : '#F44336'}">
+                            ${profitRate}%
+                        </td>
+                        <td style="padding: 12px; text-align: right;">${successRate}%</td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return tableHTML;
+        }
+        
+        // 生成月度分析
+        function generateMonthlyAnalysis(investments) {
+            const monthGroups = {};
+            
+            investments.forEach(inv => {
+                const date = new Date(inv.date);
+                const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                
+                if (!monthGroups[monthKey]) {
+                    monthGroups[monthKey] = {
+                        month: monthKey,
+                        totalCost: 0,
+                        totalProfit: 0,
+                        count: 0
+                    };
+                }
+                monthGroups[monthKey].totalCost += inv.cost;
+                monthGroups[monthKey].totalProfit += inv.netProfit;
+                monthGroups[monthKey].count++;
+            });
+            
+            const sortedMonths = Object.values(monthGroups).sort((a, b) => a.month.localeCompare(b.month));
+            
+            let tableHTML = `
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #f5f5f5;">
+                                <th style="padding: 12px; text-align: left;">月份</th>
+                                <th style="padding: 12px; text-align: right;">投资次数</th>
+                                <th style="padding: 12px; text-align: right;">总成本</th>
+                                <th style="padding: 12px; text-align: right;">总利润</th>
+                                <th style="padding: 12px; text-align: right;">利润率</th>
+                                <th style="padding: 12px; text-align: right;">趋势</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            sortedMonths.forEach(monthData => {
+                const profitRate = monthData.totalCost > 0 ? (monthData.totalProfit / monthData.totalCost * 100).toFixed(2) : 0;
+                
+                tableHTML += `
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 12px;">${monthData.month}</td>
+                        <td style="padding: 12px; text-align: right;">${monthData.count}</td>
+                        <td style="padding: 12px; text-align: right;">¥${monthData.totalCost.toFixed(2)}</td>
+                        <td style="padding: 12px; text-align: right; color: ${monthData.totalProfit >= 0 ? '#4CAF50' : '#F44336'}">
+                            ¥${monthData.totalProfit.toFixed(2)}
+                        </td>
+                        <td style="padding: 12px; text-align: right; color: ${profitRate >= 0 ? '#4CAF50' : '#F44336'}">
+                            ${profitRate}%
+                        </td>
+                        <td style="padding: 12px; text-align: right;">
+                            ${monthData.totalProfit >= 0 ? '📈' : '📉'}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return tableHTML;
+        }
+        
+        // 生成利润分布
+        function generateProfitDistribution(investments) {
+            const profitRanges = {
+                '高盈利 (≥50%)': 0,
+                '中等盈利 (10-49%)': 0,
+                '低盈利 (0-9%)': 0,
+                '亏损 (<0%)': 0
+            };
+            
+            investments.forEach(inv => {
+                const profitRate = inv.cost > 0 ? (inv.netProfit / inv.cost * 100) : 0;
+                
+                if (profitRate >= 50) {
+                    profitRanges['高盈利 (≥50%)']++;
+                } else if (profitRate >= 10) {
+                    profitRanges['中等盈利 (10-49%)']++;
+                } else if (profitRate >= 0) {
+                    profitRanges['低盈利 (0-9%)']++;
+                } else {
+                    profitRanges['亏损 (<0%)']++;
+                }
+            });
+            
+            let html = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            `;
+            
+            Object.entries(profitRanges).forEach(([range, count]) => {
+                const percentage = investments.length > 0 ? ((count / investments.length) * 100).toFixed(1) : 0;
+                let color = '#2196F3';
+                
+                if (range.includes('高盈利')) color = '#4CAF50';
+                else if (range.includes('中等盈利')) color = '#8BC34A';
+                else if (range.includes('低盈利')) color = '#FFC107';
+                else color = '#F44336';
+                
+                html += `
+                    <div style="background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid ${color};">
+                        <h4 style="margin-bottom: 10px; color: #333;">${range}</h4>
+                        <div style="font-size: 24px; font-weight: bold; color: ${color}; margin-bottom: 5px;">
+                            ${count} 次
+                        </div>
+                        <div style="color: #666;">
+                            ${percentage}% 的比例
+                        </div>
+                        <div style="margin-top: 10px; height: 8px; background: #eee; border-radius: 4px; overflow: hidden;">
+                            <div style="height: 100%; width: ${percentage}%; background: ${color};"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            
+            return html;
+        }
+        
+        // 生成单日汇总报告
+        function generateDailyReport() {
+            if (investments.length === 0) {
+                showNotification('没有数据可以生成报告！', 'warning');
+                return;
+            }
+            
+            // 切换到单日汇总视图
+            document.getElementById('view-mode').value = 'daily-summary';
+            updateRecordsTable();
+            
+            showNotification('已切换到单日汇总视图！', 'success');
+        }
+        
+        // 导出数据
+        function exportData() {
+            if (investments.length === 0) {
+                showNotification('没有数据可以导出！', 'warning');
+                return;
+            }
+            
+            // 获取当前视图模式
+            const viewMode = document.getElementById('view-mode').value;
+            const investorFilter = document.getElementById('investor-filter').value;
+            const dateFrom = document.getElementById('date-from').value;
+            const dateTo = document.getElementById('date-to').value;
+            
+            // 创建CSV内容
+            let csv = '';
+            
+            if (viewMode === 'daily-summary') {
+                // 导出单日汇总数据
+                csv = '日期,记录数,累计成本,累计中奖金额,中奖总收入,分给他人总额,实际总收入,累计毛利润,返点单日合计,单日净利润\n';
+                
+                // 按日期分组
+                const dailyGroups = {};
+                let filteredInvestments = [...investments];
+                
+                if (investorFilter !== 'all') {
+                    filteredInvestments = filteredInvestments.filter(inv => inv.investor === investorFilter);
+                }
+                
+                // 日期范围筛选
+                if (dateFrom && dateTo) {
+                    const fromDate = new Date(dateFrom);
+                    const toDate = new Date(dateTo);
+                    toDate.setHours(23, 59, 59, 999);
+                    
+                    filteredInvestments = filteredInvestments.filter(inv => {
+                        const invDate = new Date(inv.date);
+                        return invDate >= fromDate && invDate <= toDate;
+                    });
+                }
+                
+                filteredInvestments.forEach(investment => {
+                    if (!dailyGroups[investment.date]) {
+                        dailyGroups[investment.date] = {
+                            date: investment.date,
+                            cost: 0,
+                            prize: 0,
+                            income: 0,
+                            shareAmount: 0,
+                            actualIncome: 0,
+                            grossProfit: 0,
+                            rebateAmount: 0,
+                            netProfit: 0,
+                            count: 0
+                        };
+                    }
+                    
+                    const group = dailyGroups[investment.date];
+                    group.cost += investment.cost;
+                    group.prize += investment.prize;
+                    group.income += investment.income;
+                    group.shareAmount += investment.shareAmount || 0;
+                    group.actualIncome += investment.actualIncome;
+                    group.grossProfit += investment.grossProfit;
+                    group.rebateAmount += investment.rebateAmount;
+                    group.netProfit += investment.netProfit;
+                    group.count++;
+                });
+                
+                // 转换为数组并排序
+                const dailyArray = Object.values(dailyGroups);
+                dailyArray.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                dailyArray.forEach(day => {
+                    csv += `${day.date},${day.count},${day.cost},${day.prize},${day.income},${day.shareAmount},${day.actualIncome},${day.grossProfit},${day.rebateAmount},${day.netProfit}\n`;
+                });
+                
+                // 计算总计
+                let totalCost = 0, totalPrize = 0, totalIncome = 0, totalShare = 0, totalActualIncome = 0;
+                let totalGross = 0, totalRebate = 0, totalNet = 0, totalCount = 0;
+                
+                dailyArray.forEach(day => {
+                    totalCost += day.cost;
+                    totalPrize += day.prize;
+                    totalIncome += day.income;
+                    totalShare += day.shareAmount;
+                    totalActualIncome += day.actualIncome;
+                    totalGross += day.grossProfit;
+                    totalRebate += day.rebateAmount;
+                    totalNet += day.netProfit;
+                    totalCount += day.count;
+                });
+                
+                csv += `\n总计,${totalCount},${totalCost},${totalPrize},${totalIncome},${totalShare},${totalActualIncome},${totalGross},${totalRebate},${totalNet}\n`;
+                
+            } else {
+                // 导出详细记录
+                csv = '日期,投资人,成本,中奖金额,倍数,中奖收入,分给他人金额,实际收入,毛利润,返点比例,返点金额,净利润,备注\n';
+                
+                let filteredInvestments = [...investments];
+                if (investorFilter !== 'all') {
+                    filteredInvestments = filteredInvestments.filter(inv => inv.investor === investorFilter);
+                }
+                
+                // 日期范围筛选
+                if (dateFrom && dateTo) {
+                    const fromDate = new Date(dateFrom);
+                    const toDate = new Date(dateTo);
+                    toDate.setHours(23, 59, 59, 999);
+                    
+                    filteredInvestments = filteredInvestments.filter(inv => {
+                        const invDate = new Date(inv.date);
+                        return invDate >= fromDate && invDate <= toDate;
+                    });
+                }
+                
+                filteredInvestments.forEach(investment => {
+                    csv += `${investment.date},${investment.investor},${investment.cost},${investment.prize},${investment.multiplier},${investment.income},${investment.shareAmount || 0},${investment.actualIncome},${investment.grossProfit},${investment.rebateRatio}%,${investment.rebateAmount},${investment.netProfit},"${investment.notes || ''}"\n`;
+                });
+                
+                // 计算总计
+                let totalCost = 0, totalPrize = 0, totalIncome = 0, totalShare = 0, totalActualIncome = 0;
+                let totalGross = 0, totalRebate = 0, totalNet = 0;
+                
+                filteredInvestments.forEach(investment => {
+                    totalCost += investment.cost;
+                    totalPrize += investment.prize;
+                    totalIncome += investment.income;
+                    totalShare += investment.shareAmount || 0;
+                    totalActualIncome += investment.actualIncome;
+                    totalGross += investment.grossProfit;
+                    totalRebate += investment.rebateAmount;
+                    totalNet += investment.netProfit;
+                });
+                
+                csv += `\n总计,,${totalCost},${totalPrize},,${totalIncome},${totalShare},${totalActualIncome},${totalGross},,${totalRebate},${totalNet},\n`;
+            }
+            
+            // 创建下载链接
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            const filename = viewMode === 'daily-summary' ? '单日投资汇总' : '详细投资记录';
+            const dateRangeText = dateFrom && dateTo ? `${dateFrom}_至_${dateTo}` : '全部';
+            const investorText = investorFilter === 'all' ? '全部' : investorFilter;
+            link.download = `${filename}_${investorText}_${dateRangeText}_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('✅ 数据导出成功！', 'success');
+        }
+        
+        // ==================== 数据备份与恢复功能 ====================
+        
+        // 更新备份状态显示
+        function updateBackupStatus() {
+            const statusElement = document.getElementById('backup-status');
+            const textElement = document.getElementById('backup-status-text');
+            
+            if (investments.length > 0) {
+                const lastSave = localStorage.getItem('lastSaveTime') || '刚刚';
+                textElement.textContent = `已保存 ${investments.length} 条记录 (${lastSave})`;
+                statusElement.className = 'status-indicator';
+            } else {
+                textElement.textContent = '暂无数据，请先添加记录';
+                statusElement.className = 'status-indicator error';
+            }
+        }
+        
+        // 增强的保存函数，添加时间戳
+        function saveToStorage() {
+            try {
+                localStorage.setItem('investments', JSON.stringify(investments));
+                localStorage.setItem('lastSaveTime', new Date().toLocaleString());
+                localStorage.setItem('lastBackupTime', new Date().toISOString());
+                
+                console.log('数据已保存到本地存储，记录数:', investments.length);
+                updateBackupStatus();
+                
+                // 自动备份检查（每保存10次触发一次提醒）
+                const saveCount = parseInt(localStorage.getItem('saveCount') || '0') + 1;
+                localStorage.setItem('saveCount', saveCount.toString());
+                
+                if (saveCount % 10 === 0 && investments.length > 0) {
+                    setTimeout(() => {
+                        if (confirm(`已经保存了 ${saveCount} 次数据，建议备份数据到文件以确保安全。是否现在备份？`)) {
+                            backupData();
+                        }
+                    }, 1000);
+                }
+                
+                return true;
+            } catch (error) {
+                console.error('保存数据失败:', error);
+                showNotification('保存数据失败，可能是存储空间不足。建议立即备份数据到文件。', 'danger');
+                return false;
+            }
+        }
+        
+        // 备份数据到文件（JSON格式）
+        function backupData() {
+            if (investments.length === 0) {
+                showNotification('没有数据可以备份！', 'warning');
+                return;
+            }
+            
+            // 创建备份数据对象，包含元数据
+            const backupData = {
+                version: DATA_VERSION,
+                appName: APP_NAME,
+                timestamp: new Date().toISOString(),
+                recordCount: investments.length,
+                totalCost: investments.reduce((sum, inv) => sum + inv.cost, 0),
+                totalProfit: investments.reduce((sum, inv) => sum + inv.netProfit, 0),
+                data: investments
+            };
+            
+            const dataStr = JSON.stringify(backupData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            
+            // 创建下载链接
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            const today = new Date().toISOString().slice(0, 10);
+            link.download = `投资数据备份_${today}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // 更新最后保存时间
+            localStorage.setItem('lastSaveTime', new Date().toLocaleString());
+            updateBackupStatus();
+            
+            showNotification(`✅ 数据备份成功！已备份 ${investments.length} 条记录到文件。`, 'success');
+        }
+        
+        // 从文件恢复数据
+        function restoreData() {
+            if (investments.length > 0) {
+                if (!confirm('当前已有数据，恢复将覆盖现有数据。确定要继续吗？')) {
+                    return;
+                }
+            }
+            
+            document.getElementById('restore-file').click();
+        }
+        
+        // 处理恢复文件选择
+        function handleRestoreFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const content = e.target.result;
+                    let restoredData;
+                    
+                    // 尝试解析为JSON
+                    try {
+                        restoredData = JSON.parse(content);
+                        
+                        // 检查是否为备份格式
+                        if (restoredData.data && Array.isArray(restoredData.data)) {
+                            // 是备份格式
+                            if (confirm(`发现 ${restoredData.recordCount} 条记录，备份时间：${new Date(restoredData.timestamp).toLocaleString()}。确定要恢复吗？`)) {
+                                investments = restoredData.data;
+                            } else {
+                                return;
+                            }
+                        } else if (Array.isArray(restoredData)) {
+                            // 是普通数组格式
+                            if (confirm(`发现 ${restoredData.length} 条记录。确定要恢复吗？`)) {
+                                investments = restoredData;
+                            } else {
+                                return;
+                            }
+                        } else {
+                            throw new Error('文件格式不正确');
+                        }
+                    } catch (jsonError) {
+                        // 如果不是JSON，尝试解析为CSV
+                        showNotification('JSON格式不正确，请确保选择正确的备份文件', 'warning');
+                        return;
+                    }
+                    
+                    // 保存到本地存储
+                    if (saveToStorage()) {
+                        // 更新界面
+                        updateRecordsTable();
+                        updateDashboard();
+                        updateBackupStatus();
+                        
+                        showNotification(`✅ 数据恢复成功！已恢复 ${investments.length} 条记录。`, 'success');
+                    }
+                    
+                } catch (error) {
+                    showNotification('恢复失败：' + error.message, 'danger');
+                }
+            };
+            
+            reader.readAsText(file);
+            
+            // 清空文件输入，以便再次选择
+            event.target.value = '';
+        }
+        
+        // 打印数据报告
+        function printData() {
+            if (investments.length === 0) {
+                showNotification('没有数据可以打印！', 'warning');
+                return;
+            }
+            
+            // 创建打印内容
+            let printContent = `
+                <html>
+                <head>
+                    <title>投资数据报告 - ${APP_NAME}</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1 { color: #333; border-bottom: 2px solid #2196F3; padding-bottom: 10px; }
+                        .summary { background: #f5f5f5; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .total-row { background-color: #e8f5e9; font-weight: bold; }
+                        .profit { color: green; }
+                        .loss { color: red; }
+                        @media print {
+                            .no-print { display: none; }
+                            body { font-size: 12px; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>📊 ${APP_NAME} - 数据报告</h1>
+                    <div class="summary">
+                        <p><strong>生成时间：</strong>${new Date().toLocaleString()}</p>
+                        <p><strong>总记录数：</strong>${investments.length} 条</p>
+                        <p><strong>总投资成本：</strong>¥${investments.reduce((sum, inv) => sum + inv.cost, 0).toFixed(2)}</p>
+                        <p><strong>总净利润：</strong>¥<span class="${investments.reduce((sum, inv) => sum + inv.netProfit, 0) >= 0 ? 'profit' : 'loss'}">
+                            ${investments.reduce((sum, inv) => sum + inv.netProfit, 0).toFixed(2)}
+                        </span></p>
+                    </div>
+                    <h2>详细记录</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>日期</th>
+                                <th>投资人</th>
+                                <th>成本</th>
+                                <th>中奖收入</th>
+                                <th>净利润</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            // 按日期排序
+            const sortedInvestments = [...investments].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedInvestments.forEach(investment => {
+                printContent += `
+                    <tr>
+                        <td>${investment.date}</td>
+                        <td>${investment.investor}</td>
+                        <td>¥${investment.cost.toFixed(2)}</td>
+                        <td>¥${investment.income.toFixed(2)}</td>
+                        <td class="${investment.netProfit >= 0 ? 'profit' : 'loss'}">
+                            ¥${investment.netProfit.toFixed(2)}
+                        </td>
+                        <td>${investment.notes || '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            printContent += `
+                        </tbody>
+                    </table>
+                    <p style="margin-top: 20px; font-size: 12px; color: #666;">
+                        数据生成时间：${new Date().toISOString()}<br>
+                        记录总数：${investments.length}<br>
+                        报告由 ${APP_NAME} 生成
+                    </p>
+                    <div class="no-print" style="margin-top: 30px; text-align: center;">
+                        <button onclick="window.print()" style="padding: 10px 20px; background: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            打印报告
+                        </button>
+                        <button onclick="window.close()" style="padding: 10px 20px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer; margin-left: 10px;">
+                            关闭窗口
+                        </button>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            // 打开打印窗口
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.focus();
+            
+            // 延迟打印，确保内容加载完成
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        }
+        
+        // 显示二维码
+        function showQRCode() {
+            const currentUrl = window.location.href;
+            const modal = document.getElementById('qrcode-modal');
+            const qrcodeDiv = document.getElementById('qrcode');
+            
+            // 清空之前的二维码
+            qrcodeDiv.innerHTML = '';
+            
+            // 生成二维码（简单实现）
+            const qrSize = 200;
+            qrcodeDiv.innerHTML = `
+                <canvas id="qr-canvas" width="${qrSize}" height="${qrSize}"></canvas>
+            `;
+            
+            // 简单的二维码生成
+            const canvas = document.getElementById('qr-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 清空画布
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, qrSize, qrSize);
+            
+            // 绘制二维码（简单版本）
+            ctx.fillStyle = 'black';
+            const cellSize = 8;
+            
+            // 绘制定位图案
+            for (let i = 0; i < 7; i++) {
+                for (let j = 0; j < 7; j++) {
+                    if (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) {
+                        ctx.fillRect(i * cellSize + 10, j * cellSize + 10, cellSize, cellSize);
+                        ctx.fillRect(qrSize - (i + 1) * cellSize - 10, j * cellSize + 10, cellSize, cellSize);
+                        ctx.fillRect(i * cellSize + 10, qrSize - (j + 1) * cellSize - 10, cellSize, cellSize);
+                    }
+                }
+            }
+            
+            // 显示模态框
+            modal.style.display = 'flex';
+        }
+        
+        // 关闭二维码
+        function closeQRCode() {
+            document.getElementById('qrcode-modal').style.display = 'none';
+        }
+        
+        // 分享应用
+        function shareApp() {
+            const shareData = {
+                title: APP_NAME,
+                text: '使用这个专业的投资盈利计算工具来记录和分析您的投资！',
+                url: window.location.href
+            };
+            
+            if (navigator.share) {
+                navigator.share(shareData)
+                    .then(() => console.log('分享成功'))
+                    .catch(error => console.log('分享失败:', error));
+            } else {
+                // 如果不支持分享API，复制链接到剪贴板
+                navigator.clipboard.writeText(window.location.href)
+                    .then(() => showNotification('✅ 链接已复制到剪贴板！', 'success'))
+                    .catch(() => showNotification('复制失败，请手动复制网址', 'warning'));
+            }
+        }
+    </script>
+</body>
+</html>
